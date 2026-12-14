@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دایره‌المعارف ریاضی</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#0b1120;color:#e5e7eb;
+font-family:Tahoma,Arial,sans-serif;
+}
+header{
+padding:25px 18px;
+background:linear-gradient(130deg,#142c50,#17618a);
+}
+header h1{font-size:23px;margin:0 0 10px}
+header p{font-size:12px;color:#cbd5e1;line-height:2}
+.container{max-width:950px;margin:auto;padding:18px}
+.search{
+width:100%;padding:15px;border-radius:12px;
+border:1px solid #334155;background:#172235;
+color:white;font-size:15px;margin:12px 0 22px;
+}
+h2{font-size:18px;color:#7dd3fc;margin-top:25px}
+.grid{
+display:grid;grid-template-columns:repeat(2,1fr);
+gap:12px;
+}
+.category{
+padding:17px 10px;background:#172235;
+border:1px solid #334155;border-radius:13px;
+cursor:pointer;text-align:center;
+}
+.category:active{background:#23476a}
+.category .emoji{font-size:27px}
+.category h3{font-size:13px;margin:10px 0 0}
+.category p{font-size:11px;color:#94a3b8}
+.card{
+background:#172235;border:1px solid #334155;
+border-radius:13px;padding:17px;margin:13px 0;
+}
+.card h3{color:#7dd3fc;font-size:16px}
+.formula{
+background:#0b1425;padding:16px;border-radius:10px;
+text-align:center;direction:ltr;color:#facc15;
+font-size:17px;margin:14px 0;overflow-wrap:anywhere;
+}
+.desc{font-size:13px;line-height:2;color:#cbd5e1}
+.example{font-size:13px;line-height:2;color:#a5f3fc}
+button{
+border:0;border-radius:9px;padding:11px 14px;
+background:#087eb5;color:white;cursor:pointer;
+font-size:13px;margin-top:9px;
+}
+button:active{opacity:.7}
+.back{background:#475569}
+.section{display:none}
+.section.active{display:block}
+nav{
+display:flex;gap:8px;overflow-x:auto;
+padding:10px 0;
+}
+nav button{white-space:nowrap}
+footer{
+text-align:center;padding:30px;
+font-size:12px;color:#94a3b8;
+}
+.empty{color:#94a3b8;font-size:13px;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>📘 دایره‌المعارف جامع ریاضیات</h1>
+<p>دانشنامه‌ای برای یادگیری عمیق، درک مفاهیم و تسلط بر حل مسائل ریاضی</p>
+</header>
+
+<div class="container">
+
+<input class="search" id="search"
+placeholder="🔍 جست‌وجوی مبحث، فرمول یا مفهوم..."
+oninput="searchMath()">
+
+<div id="home" class="section active">
+<h2>شاخه‌های ریاضیات</h2>
+<div class="grid">
+<div class="category" onclick="openTopic('algebra')">
+<div class="emoji">➗</div><h3>جبر</h3><p>اتحادها و معادلات</p>
+</div>
+<div class="category" onclick="openTopic('limits')">
+<div class="emoji">📈</div><h3>حد و پیوستگی</h3><p>مفاهیم حد و قضایا</p>
+</div>
+<div class="category" onclick="openTopic('derivative')">
+<div class="emoji">📉</div><h3>مشتق</h3><p>قواعد و کاربردها</p>
+</div>
+<div class="category" onclick="openTopic('integral')">
+<div class="emoji">∫</div><h3>انتگرال</h3><p>انتگرال‌گیری</p>
+</div>
+<div class="category" onclick="openTopic('complex')">
+<div class="emoji">🔢</div><h3>اعداد مختلط</h3><p>فرم جبری و قطبی</p>
+</div>
+<div class="category" onclick="openTopic('geometry')">
+<div class="emoji">📐</div><h3>هندسه</h3><p>روابط و قضایا</p>
+</div>
+<div class="category" onclick="openTopic('trig')">
+<div class="emoji">📏</div><h3>مثلثات</h3><p>توابع و اتحادها</p>
+</div>
+<div class="category" onclick="openTopic('statistics')">
+<div class="emoji">📊</div><h3>آمار و احتمال</h3><p>تحلیل داده‌ها</p>
+</div>
+</div>
+
+<h2>⭐ مطالب ذخیره‌شده</h2>
+<div id="saved"></div>
+</div>
+
+<div id="lessons" class="section">
+<button class="back" onclick="goHome()">← بازگشت به صفحه اصلی</button>
+<h2 id="topicTitle"></h2>
+<div id="lessonList"></div>
+</div>
+
+<div id="searchResults" class="section">
+<button class="back" onclick="goHome()">← بازگشت</button>
+<h2>نتایج جست‌وجو</h2>
+<div id="results"></div>
+</div>
+
+<footer>
+دایره‌المعارف جامع ریاضیات
+<br><br>
+نسخه ۱.۰ | محیط آموزشی ریاضی
+</footer>
+</div>
+
+<script>
+const data={
+algebra:{
+title:"جبر",
+items:[
+["اتحاد مربع دو جمله‌ای","(a+b)² = a²+2ab+b²","مربع مجموع دو عبارت برابر مجموع مربع‌های آن‌ها به‌علاوه دو برابر حاصل‌ضرب آن‌هاست.","(x+3)² = x²+6x+9"],
+["اتحاد مزدوج","(a+b)(a-b)=a²-b²","حاصل‌ضرب مجموع و تفاضل دو عبارت برابر تفاضل مربع‌های آن‌هاست.","(x+4)(x-4)=x²-16"],
+["مربع سه جمله‌ای","(a+b+c)²=a²+b²+c²+2ab+2ac+2bc","مربع سه جمله برابر مجموع مربع تک‌تک جمله‌ها و دو برابر حاصل‌ضرب‌های دوتایی آن‌هاست.","(x+2+3)²=x²+10x+25"]
+]},
+limits:{
+title:"حد و پیوستگی",
+items:[
+["تعریف حد","lim f(x)=L","حد نشان می‌دهد که تابع هنگام نزدیک شدن متغیر به یک نقطه به چه مقداری نزدیک می‌شود.","lim(x→2)(x+3)=5"],
+["حد مجموع","lim(f+g)=lim f+lim g","حد مجموع دو تابع برابر مجموع حدهای آن‌هاست؛ در صورت وجود حدها.","lim(x→1)(x+2)=3"],
+["حد تابع کسری","lim(f/g)=(lim f)/(lim g)","در صورتی که حد مخرج ناصفر باشد، حد خارج‌قسمت برابر خارج‌قسمت حدهاست.","lim(x→2)(x+1)/(x+3)=3/5"]
+]},
+derivative:{
+title:"مشتق",
+items:[
+["تعریف مشتق","f'(x)=lim[h→0] (f(x+h)-f(x))/h","مشتق نرخ تغییر لحظه‌ای تابع را نشان می‌دهد.","f(x)=x² → f'(x)=2x"],
+["قاعده توان","d(xⁿ)/dx=nxⁿ⁻¹","توان به‌عنوان ضریب به ابتدای عبارت منتقل شده و یک واحد از توان کم می‌شود.","d(x⁵)/dx=5x⁴"],
+["مشتق مجموع","(f+g)'=f'+g'","مشتق مجموع دو تابع برابر مجموع مشتق‌های آن‌هاست.","(x²+x)'=2x+1"],
+["قاعده ضرب","(fg)'=f'g+fg'","مشتق حاصل‌ضرب دو تابع برابر مشتق اول ضربدر تابع دوم به‌علاوه تابع اول ضربدر مشتق دوم است.","(x² sin x)'=2x sin x+x² cos x"],
+["قاعده زنجیره‌ای","(f(g(x)))'=f'(g(x))g'(x)","برای مشتق تابع مرکب، مشتق تابع بیرونی را در مشتق تابع داخلی ضرب می‌کنیم.","(x²+1)³ → 6x(x²+1)²"]
+]},
+integral:{
+title:"انتگرال",
+items:[
+["انتگرال توان","∫xⁿ dx=xⁿ⁺¹/(n+1)+C","برای n مخالف منفی یک، یک واحد به توان اضافه می‌کنیم و بر توان جدید تقسیم می‌کنیم.","∫x² dx=x³/3+C"],
+["انتگرال ثابت","∫k dx=kx+C","انتگرال یک عدد ثابت برابر آن عدد ضربدر متغیر به‌علاوه ثابت انتگرال است.","∫5 dx=5x+C"],
+["انتگرال سینوس","∫sin x dx=-cos x+C","انتگرال سینوس برابر منفی کسینوس به‌علاوه ثابت است.","∫sin x dx=-cos x+C"]
+]},
+complex:{
+title:"اعداد مختلط",
+items:[
+["تعریف عدد مختلط","z=a+bi","عدد مختلط از قسمت حقیقی و موهومی تشکیل شده است و i²=-1 است.","z=3+2i"],
+["مزدوج","z̄=a-bi","برای محاسبه مزدوج، علامت قسمت موهومی را تغییر می‌دهیم.","3+4i → 3-4i"],
+["اندازه عدد مختلط","|z|=√(a²+b²)","اندازه عدد مختلط فاصله نقطه متناظر آن از مبدأ صفحه مختلط است.","|3+4i|=5"],
+["ضرب در مزدوج","z×z̄=a²+b²","حاصل‌ضرب عدد مختلط در مزدوج آن یک عدد حقیقی نامنفی است.","(3+4i)(3-4i)=25"],
+["فرم قطبی","z=r(cosθ+i sinθ)","در فرم قطبی، عدد مختلط با اندازه و زاویه نمایش داده می‌شود.","r=|z|"]
+]},
+geometry:{
+title:"هندسه",
+items:[
+["قضیه فیثاغورس","a²+b²=c²","در مثلث قائم‌الزاویه مجموع مربع دو ضلع قائم برابر مربع وتر است.","3²+4²=5²"],
+["مساحت دایره","A=πr²","مساحت دایره برابر عدد پی ضربدر مربع شعاع است.","r=2 → A=4π"],
+["محیط دایره","C=2πr","محیط دایره برابر دو برابر عدد پی ضربدر شعاع است.","r=3 → C=6π"]
+]},
+trig:{
+title:"مثلثات",
+items:[
+["رابطه بنیادی","sin²θ+cos²θ=1","مجموع مربع سینوس و کسینوس هر زاویه برابر یک است.","sin 30°=1/2 و cos 30°=√3/2"],
+["تانژانت","tan θ=sin θ/cos θ","تانژانت نسبت سینوس به کسینوس است، به شرط غیرصفر بودن کسینوس.","tan 45°=1"],
+["رابطه سینوس و کسینوس","sin(90°-θ)=cos θ","سینوس زاویه متمم برابر کسینوس زاویه اصلی است.","sin 60°=cos 30°"]
+]},
+statistics:{
+title:"آمار و احتمال",
+items:[
+["میانگین","x̄=(x₁+...+xₙ)/n","برای محاسبه میانگین، مجموع داده‌ها را بر تعداد آن‌ها تقسیم می‌کنیم.","میانگین ۲،۴،۶ برابر ۴ است."],
+["احتمال","P(A)=n(A)/n(S)","در حالت هم‌احتمال، احتمال یک رویداد نسبت تعداد حالات مطلوب به کل حالات ممکن است.","احتمال آمدن عدد ۳ در تاس=۱/۶"]
+]}
+};
+
+function show(items){
+let html="";
+items.forEach((item,i)=>{
+let key=encodeURIComponent(item[0]);
+html+=`<div class="card">
+<h3>${item[0]}</h3>
+<div class="formula">${item[1]}</div>
+<p class="desc">${item[2]}</p>
+<p class="example"><b>مثال:</b> ${item[3]}</p>
+<button onclick="save('${key}')">☆ ذخیره مطلب</button>
+</div>`;
+});
+return html;
+}
+
+function openTopic(topic){
+document.getElementById("home").classList.remove("active");
+document.getElementById("searchResults").classList.remove("active");
+document.getElementById("lessons").classList.add("active");
+document.getElementById("search").value="";
+document.getElementById("topicTitle").textContent=data[topic].title;
+document.getElementById("lessonList").innerHTML=show(data[topic].items);
+window.scrollTo(0,0);
+}
+
+function goHome(){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById("home").classList.add("active");
+document.getElementById("search").value="";
+window.scrollTo(0,0);
+}
+
+function searchMath(){
+let q=document.getElementById("search").value.trim().toLowerCase();
+if(!q){goHome();return;}
+let found=[];
+Object.values(data).forEach(topic=>{
+topic.items.forEach(item=>{
+if(item.join(" ").toLowerCase().includes(q))found.push(item);
+});
+});
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById("searchResults").classList.add("active");
+document.getElementById("results").innerHTML=
+found.length?show(found):'<p class="empty">مطلبی پیدا نشد.</p>';
+}
+
+function save(key){
+let title=decodeURIComponent(key);
+let saved=JSON.parse(localStorage.getItem("mathSaved")||"[]");
+if(!saved.includes(title)){
+saved.push(title);
+localStorage.setItem("mathSaved",JSON.stringify(saved));
+alert("مطلب ذخیره شد ⭐");
+}else{
+alert("این مطلب قبلاً ذخیره شده است.");
+}
+renderSaved();
+}
+
+function renderSaved(){
+let saved=JSON.parse(localStorage.getItem("mathSaved")||"[]");
+let all=Object.values(data).flatMap(t=>t.items);
+let items=all.filter(i=>saved.includes(i[0]));
+document.getElementById("saved").innerHTML=
+items.length?show(items):'<p class="empty">هنوز مطلبی ذخیره نکرده‌ای.</p>';
+}
+
+renderSaved();
+</script>
+</body>
+</html>
